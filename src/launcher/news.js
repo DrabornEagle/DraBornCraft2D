@@ -1,0 +1,4 @@
+export const NEWS = [
+  { t: 'Sürüm 0.1: Dünya ilk kez katlanıyor', d: 'DraBornCraft2D’nin ilk sürümü yayında.', l: ['Katlama yeteneği: 2.5D izometrik dünya tek tuşla 2D kesite dönüşür. Mağaraya girince kendiliğinden katlanır.', 'Yedi biyom ve üç diyar: Vaeloria, Gök Adaları, Boşluk Aynası.', 'Sekiz dev koruyucu. Her birinin kendi müziği, fazları ve boyut kuralları var.', 'Gökyutan: ağaçları ve taşları söküp gövdesine katarak büyüyen Dünya Yiyen.', 'Hesap, arkadaş listesi ve aynı dünyada 6 kişiye kadar çevrimiçi oyun.', 'Karakter atölyesi, 4 köken, 60 tarif, 120 eşya, 24 bölümlük Kader Defteri.', 'İsteğe bağlı Full HD doku paketi.'] },
+  { t: 'Nasıl başlanır?', d: 'İlk on dakika için kısa yol.', l: ['Çalılardan lif, kayalardan çakmak taşı, ağaçlardan kütük topla.', 'Üretim penceresinden Çakmak Kazma yap, sonra Çalışma Tezgâhı kur.', 'Gece Gölgeleri çıkmadan ateş yak ve bir yatak yap.', 'Kök Mabedi’ne adak götürüp Ulukök’ü uyandır.'] },
+];

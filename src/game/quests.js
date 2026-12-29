@@ -1,0 +1,28 @@
+// Kader Defteri: oyuncuyu ilk daldan Gökyutan'a kadar taşıyan hikâye adımları.
+// olaylar: get eşya, craft, kill, boss, visit, fold, sleep, place, ride
+export const QUESTS = [
+  ['İlk Işık', 'Çalılardan 6 lif topla. Vuruş tuşu yeter.', 'get', 'fiber', 6, { food: 1, give: [['berry', 4]] }],
+  ['Keskin Taş', 'Kayalardan 3 çakmak taşı çıkar.', 'get', 'flint', 3, { give: [['stick', 6]] }],
+  ['Odun Sesi', 'Ağaçlardan 6 kütük kes.', 'get', 'log', 6, { give: [['resin', 2]] }],
+  ['Ustalık Başlıyor', 'Çakmak Kazma üret.', 'craft', 'pick1', 1, { give: [['torch', 4]] }],
+  ['Dünyayı Katla', 'Katla tuşuyla dünyayı 2D kesite çevir.', 'fold', '*', 1, { give: [['apple', 3]] }],
+  ['Ustanın Köşesi', 'Çalışma Tezgâhı üret ve yere kur.', 'place', 'bench', 1, { give: [['hide', 2]] }],
+  ['Yeraltına İniş', 'Bir mağaraya gir. Tavan seni görünce dünya kendiliğinden katlanır.', 'visit', 'cave', 1, { give: [['copperOre', 4]] }],
+  ['Ocağı Yak', 'Ergitme Ocağı kur.', 'place', 'furnace', 1, { give: [['resin', 3]] }],
+  ['Kızıl Metal', '6 Bakır Külçe erit.', 'craft', 'copperBar', 6, { give: [['cookedMeat', 3]] }],
+  ['İlk Gece', 'Bir yatak kur ve uyu.', 'sleep', '*', 1, { give: [['homeStone', 1]] }],
+  ['Silah Kardeşi', 'Bakır Kılıç üret.', 'craft', 'sword2', 1, { give: [['elixir', 1]] }],
+  ['Kökün Uyanışı', 'Kök Mabedi’nde Ulukök’ü yen.', 'boss', 'kok', 1, { give: [['ironBar', 4]] }],
+  ['Demir Çağı', 'Demir Kazma üret.', 'craft', 'pick3', 1, { give: [['amber', 4]] }],
+  ['Kumun Altında', 'Kehribar Çölü’nde Sarmal’ı yen.', 'boss', 'sarmal', 1, { give: [['amberBar', 2]] }],
+  ['Rünlerin Dili', 'Rün Örsü kur.', 'place', 'anvil', 1, { give: [['homeStone', 2]] }],
+  ['Işığın Laneti', 'Işıltı Bataklığı’nda Medusya’yı yen.', 'boss', 'medusya', 1, { give: [['prism', 4]] }],
+  ['Buzun Kraliçesi', 'Buz Tahtı’nda Kırav’ı yen.', 'boss', 'ayaz', 1, { give: [['amberBar', 3]] }],
+  ['Kor ve Çekiç', 'Kor Örsü’nde Magmor’u yen.', 'boss', 'magmor', 1, { give: [['prism', 6]] }],
+  ['Göğe Açılan Kapı', 'Gök Anahtarı ile Gök Adaları’na geç.', 'visit', 'realm1', 1, { give: [['elixir', 2]] }],
+  ['Fırtınanın Kanadı', 'Draegar’ı yen.', 'boss', 'draegar', 1, { give: [['prismBar', 1]] }],
+  ['Aynanın Öte Yanı', 'Boşluk Anahtarı ile Boşluk Aynası’na geç.', 'visit', 'realm2', 1, { give: [['elixir', 2]] }],
+  ['Boyut Dokuyan', 'Nihil’i yen.', 'boss', 'nihil', 1, { give: [['prismBar', 3]] }],
+  ['Kıyamet Çanı', 'Yedi kalple Kıyamet Çanı’nı döv.', 'craft', 'doomBell', 1, { give: [['elixir', 4]] }],
+  ['Dünya Yiyen', 'Çanı çal ve Gökyutan’ı durdur.', 'boss', 'gokyutan', 1, { give: [['prismBar', 10]] }],
+].map(([title, text, ev, arg, n, reward], i) => ({ i, title, text, ev, arg, n, reward }));

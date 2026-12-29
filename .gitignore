@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+demo*.html
+# Anahtarlar asla depoya girmez
+*.keystore
+*.jks
+*.p12
+keystore*.properties
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/www/
+.wrangler/
+teslim/
