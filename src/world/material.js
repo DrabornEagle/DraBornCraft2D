@@ -63,7 +63,7 @@ export function depthMat(o = {}) {
 
 export function terrainMaterial(tex) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8, metalness: 0 });
-  const uniforms = { tA: { value: tex.albedo }, tN: { value: tex.normal }, uNrm: { value: 1 } };
+  const uniforms = { tA: tex.uA ||= { value: tex.albedo }, tN: tex.uN ||= { value: tex.normal }, uNrm: { value: 1 } };
   const tight = LAYERS.map((_, i) => i).filter(i => TIGHT.has(i));
   const wn = 'vec3 N0 = vF < .5 ? vec3(1,0,0) : vF < 1.5 ? vec3(-1,0,0) : vF < 2.5 ? vec3(0,1,0) : vF < 3.5 ? vec3(0,-1,0) : vF < 4.5 ? vec3(0,0,1) : vec3(0,0,-1);';
   patch(mat, {
