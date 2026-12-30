@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+// Sürüm tek yerden gelir: src/core/env.js
+def env = file('../../src/core/env.js').getText('UTF-8')
+def vName = (env =~ /VERSION = '([^']+)'/)[0][1]
+def vCode = (env =~ /CODE = (\d+)/)[0][1] as int
+def ks = System.getenv('DBC_KEYSTORE_FILE')
+
+android {
+    namespace 'com.draborneagle.craft2d'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'com.draborneagle.craft2d'
+        minSdk 24
+        targetSdk 36
+        versionCode vCode
+        versionName vName
+    }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('DBC_KEYSTORE_PASSWORD')
+                keyAlias 'draborncraft2d'
+                keyPassword System.getenv('DBC_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    testOptions { unitTests { includeAndroidResources = true } }
+    androidResources { noCompress 'webp', 'm4a', 'woff2', 'json' }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'SetJavaScriptEnabled' }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}
+
+// Web derlemesini uygulamanın içine koyar. Full HD paketi ayrıca iner.
+def www = tasks.register('copyWww', Sync) {
+    from('../../dist') { exclude 'packs/**', '.nojekyll' }
+    into 'src/main/assets/www'
+    doFirst { if (!file('../../dist/manifest.json').exists()) throw new GradleException('Önce kök klasörde npm run build çalıştır.') }
+}
+tasks.named('preBuild') { dependsOn www }

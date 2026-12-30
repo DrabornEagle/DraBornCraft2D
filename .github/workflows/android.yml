@@ -1,0 +1,58 @@
+# İmzalı APK üretir. src/core/env.js içindeki CODE artınca yeni GitHub sürümü açar.
+# İmza için iki depo sırrı gerekir: DBC_KEYSTORE_B64 ve DBC_KEYSTORE_PASSWORD.
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'src/core/env.js', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: android
+  cancel-in-progress: false
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEY: ${{ secrets.DBC_KEYSTORE_B64 }}
+      DBC_KEYSTORE_PASSWORD: ${{ secrets.DBC_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v5
+        with: { gradle-version: '8.14' }
+      - run: npm ci && npm run build
+      - name: Anahtarı hazırla
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/dbc.keystore"
+            echo "DBC_KEYSTORE_FILE=$RUNNER_TEMP/dbc.keystore" >> "$GITHUB_ENV"
+          else
+            echo '::warning::İmza sırları yok. APK yalnız deneme anahtarıyla üretilecek ve sürüm açılmayacak.'
+          fi
+      - run: gradle -p android testReleaseUnitTest assembleRelease
+      - name: Sürüm bilgisi
+        id: v
+        run: |
+          set -euo pipefail
+          V=$(node -p "require('./dist/manifest.json').version"); C=$(node -p "require('./dist/manifest.json').code")
+          mkdir -p cikti && cp android/app/build/outputs/apk/release/app-release.apk "cikti/DraBornCraft2D-v$V.apk"
+          node -e '
+            const fs=require("fs"),c=require("crypto"),[v,code,repo]=process.argv.slice(1),f=`cikti/DraBornCraft2D-v${v}.apk`,b=fs.readFileSync(f);
+            fs.writeFileSync("cikti/apk.json",JSON.stringify({code:+code,version:v,url:`https://github.com/${repo}/releases/download/v${v}/DraBornCraft2D-v${v}.apk`,size:b.length,sha256:c.createHash("sha256").update(b).digest("hex")}))' "$V" "$C" "$GITHUB_REPOSITORY"
+          OLD=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/apk.json" | node -p 'JSON.parse(require("fs").readFileSync(0)).code' || echo 0)
+          echo "v=$V" >> "$GITHUB_OUTPUT"; echo "new=$([ "$C" -gt "$OLD" ] && echo 1 || echo 0)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with: { name: 'DraBornCraft2D-v${{ steps.v.outputs.v }}', path: cikti/ }
+      - name: GitHub sürümünü aç
+        if: steps.v.outputs.new == '1' && env.KEY != '' && github.ref == 'refs/heads/main'
+        run: |
+          gh release create "v${{ steps.v.outputs.v }}" cikti/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "DraBornCraft2D v${{ steps.v.outputs.v }}" --generate-notes
+          gh workflow run yayin.yml --repo "$GITHUB_REPOSITORY" --ref main

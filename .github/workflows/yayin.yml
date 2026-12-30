@@ -1,0 +1,42 @@
+# Oyunun web derlemesini "live" dalına koyar. Launcher'lar güncellemeyi oradan alır.
+name: Yayın
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'server/**', 'android/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+jobs:
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: Son APK sürümünü öğren
+        run: |
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/apk.json" -o apk.json || rm -f apk.json
+          [ -f apk.json ] && cat apk.json || echo 'Henüz APK sürümü yok.'
+      - run: npm run build
+      - name: live dalını güncelle
+        run: |
+          set -euo pipefail
+          B=$(node -p "require('./dist/manifest.json').build")
+          OLD=$(curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/live/manifest.json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const m=JSON.parse(s);console.log(m.build+" "+(m.apk?m.apk.code:0))}catch{console.log("")}})' || true)
+          NEW="$B $(node -p "(require('./dist/manifest.json').apk||{code:0}).code")"
+          if [ "$OLD" = "$NEW" ]; then echo "Zaten yayında: $B"; exit 0; fi
+          cd dist && touch .nojekyll
+          git init -q -b live
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A && git commit -qm "Yayın $B"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" live
+          echo "Yayınlandı: $B" >> "$GITHUB_STEP_SUMMARY"

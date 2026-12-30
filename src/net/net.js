@@ -4,11 +4,11 @@ import { api } from './api.js';
 export class Offline { constructor() { this.online = false; this.isHost = true; this.id = 'me'; } send() {} relay() {} tick() {} bind() {} close() {} worldTime() { return 0; } }
 const FL = ['air', 'swim', 'climb', 'roll', 'dead', 'glide'];
 export class Online {
-  constructor(id, name, look) { this.online = true; this.wid = id; this.name = name; this.look = look; this.isHost = false; this.q = []; this.pt = 0; this.an = 0; this.tries = 0; }
+  constructor(id, name, look, lvl) { this.online = true; this.lvl = lvl; this.wid = id; this.name = name; this.look = look; this.isHost = false; this.q = []; this.pt = 0; this.an = 0; this.tries = 0; }
   connect() { // dünya verisini döndürür
     return new Promise((ok, no) => {
       const ws = this.ws = new WebSocket(API.replace(/^http/, 'ws') + '/ws/' + this.wid); let done = false; const to = setTimeout(() => { if (!done) { done = true; ws.close(); no(new Error('Dünyaya bağlanılamadı. Tekrar dene.')); } }, 15000);
-      ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', token: api.token, look: this.look }));
+      ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', token: api.token, look: this.look, lvl: this.g?.me.lvl || this.lvl || 1 }));
       ws.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'init') { done = true; clearTimeout(to); this.tries = 0; this.id = m.id; this.isHost = m.host === m.id; this.t0 = performance.now(); this.wt = m.time; ok(m); if (this.g) this.resync(m); return; } if (m.t === 'err') { done = true; clearTimeout(to); this.dead = true; const er = new Error(m.m || 'Bağlantı reddedildi.'); er.code = m.e; no(er); return; } if (this.g) this.on(m); else this.q.push(m); };
       ws.onclose = () => { if (!done) { done = true; clearTimeout(to); no(new Error('Dünyaya bağlanılamadı. Tekrar dene.')); return; } if (!this.dead && this.g) this.lost(); };
     });
