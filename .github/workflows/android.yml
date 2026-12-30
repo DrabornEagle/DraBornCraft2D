@@ -54,5 +54,5 @@ jobs:
       - name: GitHub sürümünü aç
         if: steps.v.outputs.new == '1' && env.KEY != '' && github.ref == 'refs/heads/main'
         run: |
-          gh release create "v${{ steps.v.outputs.v }}" cikti/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "DraBornCraft2D v${{ steps.v.outputs.v }}" --generate-notes
+          gh release create "v${{ steps.v.outputs.v }}" cikti/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "DraBornCraft2D v${{ steps.v.outputs.v }}" --notes-file docs/SURUM.md
           gh workflow run yayin.yml --repo "$GITHUB_REPOSITORY" --ref main

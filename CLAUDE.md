@@ -31,7 +31,7 @@ gradle -p android testReleaseUnitTest assembleRelease                           
 ## Sürüm çıkarma
 
 - Yalnız oyun değiştiyse `main` dalına gönder. `yayin.yml` derler, `live` dalına koyar. Launcher'lar ve site oradan alır.
-- Android kodu değiştiyse `src/core/env.js` içindeki `VERSION` ile `CODE` ve `android/app/build.gradle` içindeki `versionName` ile `versionCode` değerlerini birlikte artır. `android.yml` imzalı APK'yı GitHub sürümü olarak açar.
+- Android kodu değiştiyse `src/core/env.js` içindeki `VERSION` ile `CODE` ve `android/app/build.gradle` içindeki `versionName` ile `versionCode` değerlerini birlikte artır. `android.yml` imzalı APK'yı GitHub sürümü olarak açar. Sürüm notu `docs/SURUM.md` dosyasından gelir, her sürümde yenile.
 - APK sürümü için depo sırları gerekir: `DBC_KEYSTORE_B64`, `DBC_KEYSTORE_PASSWORD`.
 - Sunucu değiştiyse `server/` içinde `npx wrangler deploy`.
 
