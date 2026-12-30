@@ -17,7 +17,7 @@ Son güncelleme: 2026-12-30
 
 ## Sırada
 
-- `main` dalını aç. `yayin.yml` ilk kez çalışınca `live` dalı oluşur.
+- Yayında: `main` ve `live` dalları açık, site `main` dalından yayınlanıyor.
 - Depo sırlarını ekle: `DBC_KEYSTORE_B64`, `DBC_KEYSTORE_PASSWORD`. Sonra Actions, Android, Run workflow (dal: `main`). v0.1 sürümü ve APK böyle açılır.
 - Depo ayarlarından varsayılan dalı `main` yap, açıklama ve site adresini ekle (oturumdan değiştirilemiyor).
 - APK'yı gerçek telefonda dene: ilk açılış, dokunmatik, güncelleme, performans.
